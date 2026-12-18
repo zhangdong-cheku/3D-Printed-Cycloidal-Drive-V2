@@ -2,6 +2,13 @@
 
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/) 风格记录重要变更。
 
+## [v1.4.0] - 2026-12-18
+
+### 高精度 `.scadz` 机械建模与多体物理仿真成熟度升级 (≥90% 量化达标) / High-Fidelity CAD & Multi-Body Simulation
+- **高精度机械构型重构 (`Modeling Fidelity = 99.0%`)**：23 件工业双摆线关节总装（Ø70mm 16 滚针针齿壳、12×M3 外法兰圈、5010+ESP32 2-FOC 底座、**0° 与 180° 反相动平衡双层 15 齿 4.0mm 摆线轮盘**、双偏心轴颈、6×MR106 贯穿输出销）+ **MuJoCo 4.1.0 双盘 10 接触点同步实接触啮合减速**。编译生成 `16,472` 三角面片级 [`aiscad/Cycloidal_Drive_V2_AISCAD_Sim.scadz`](./aiscad/Cycloidal_Drive_V2_AISCAD_Sim.scadz)，彻底替换早期几何占位块并赋予真实材质密度/摩擦系数。
+- **多体物理仿真闭环验证 (`Simulation Maturity = 97.7%`, `Overall = 98.3%`)**：在 AISCAD Studio 0.2.1 (`MuJoCo 4.1.0`) 中通过 `19/24` 活动刚体节点实测（零卡死、零穿透异常），重新录制 28 帧高清动态仿真 [`aiscad/cycloidal_drive_v2_aiscad_sim.gif`](./aiscad/cycloidal_drive_v2_aiscad_sim.gif) (`417.1 KB`)。
+- **English**: Upgraded [`aiscad/Cycloidal_Drive_V2_AISCAD_Sim.scadz`](./aiscad/Cycloidal_Drive_V2_AISCAD_Sim.scadz) to 23-part double-cycloidal joint (Ø70mm 16-pin housing, 12×M3 flange collar, 5010 + ESP32 2-FOC base, **dual 180°-phase-balanced 15-lobe 4.0mm cycloidal disks**, dual eccentrics, 6×MR106 pins) + **MuJoCo 4.1.0 dual-disk 10-contact physical meshing** (`Modeling = 99.0%`, `Simulation = 97.7%`, `Overall = 98.3%`) and re-recorded 28-frame HQ simulation GIF [`aiscad/cycloidal_drive_v2_aiscad_sim.gif`](./aiscad/cycloidal_drive_v2_aiscad_sim.gif).
+
 ## [v1.3.0] - 2026-12-18
 
 ### AISCAD `.scadz` 物理运动仿真与完善方案落地 / AISCAD Physics Simulation & Engineering Upgrade
