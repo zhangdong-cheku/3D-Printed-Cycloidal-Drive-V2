@@ -763,13 +763,13 @@ async def multi_device_demo():
                                     k = key.lower()
                                     if k == "group_size":
                                         try: group_size = int(val)
-                                        except: pass
+                                        except (ValueError, TypeError): pass
                                     elif k == "per_device_hz":
                                         try: per_device_hz = float(val)
-                                        except: per_device_hz = None
+                                        except (ValueError, TypeError): per_device_hz = None
                                     elif k == "max_rounds":
                                         try: max_rounds = int(val)
-                                        except: max_rounds = None
+                                        except (ValueError, TypeError): max_rounds = None
                                     elif k == "data_type":
                                         data_type_str = val.strip().lower()
                     else:
@@ -792,13 +792,13 @@ async def multi_device_demo():
                                     k = key.lower()
                                     if k == "group_size":
                                         try: group_size = int(val)
-                                        except: pass
+                                        except (ValueError, TypeError): pass
                                     elif k == "per_device_hz":
                                         try: per_device_hz = float(val)
-                                        except: per_device_hz = None
+                                        except (ValueError, TypeError): per_device_hz = None
                                     elif k == "max_rounds":
                                         try: max_rounds = int(val)
-                                        except: max_rounds = None
+                                        except (ValueError, TypeError): max_rounds = None
                                     elif k == "data_type":
                                         data_type_str = val.strip().lower()
 
@@ -854,13 +854,13 @@ async def multi_device_demo():
                                     k = key.lower()
                                     if k == "group_size":
                                         try: group_size = int(val)
-                                        except: pass
+                                        except (ValueError, TypeError): pass
                                     elif k == "per_device_hz":
                                         try: per_device_hz = float(val)
-                                        except: per_device_hz = None
+                                        except (ValueError, TypeError): per_device_hz = None
                                     elif k == "max_rounds":
                                         try: max_rounds = int(val)
-                                        except: max_rounds = None
+                                        except (ValueError, TypeError): max_rounds = None
                                     elif k == "data_type":
                                         data_type_str = val.strip().lower()
                                     elif k in ("packet_mode", "packet_type"):
@@ -885,13 +885,13 @@ async def multi_device_demo():
                                     k = key.lower()
                                     if k == "group_size":
                                         try: group_size = int(val)
-                                        except: pass
+                                        except (ValueError, TypeError): pass
                                     elif k == "per_device_hz":
                                         try: per_device_hz = float(val)
-                                        except: per_device_hz = None
+                                        except (ValueError, TypeError): per_device_hz = None
                                     elif k == "max_rounds":
                                         try: max_rounds = int(val)
-                                        except: max_rounds = None
+                                        except (ValueError, TypeError): max_rounds = None
                                     elif k == "data_type":
                                         data_type_str = val.strip().lower()
                                     elif k in ("packet_mode", "packet_type"):

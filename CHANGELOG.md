@@ -2,6 +2,15 @@
 
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/) 风格记录重要变更。
 
+## [v1.2.0] - 2026-12-18
+
+### 深度代码优化、参数化设计与全套工程方案 / Code, Design & Turnkey Solution Upgrade
+- **代码优化**：将 `程序/Pos_Current_Velocity.ino` 中在 `loop()` 内重复执行的三环 PID 配置移至 `setup()` 一次性完成，消除 FOC 主循环抖动。
+- **代码优化**：清理 `程序/ble_client.py` 中 12 处裸 `except:` 语句为精准 `except (ValueError, TypeError):`，避免吞掉 `KeyboardInterrupt` / `asyncio.CancelledError` 导致终端无法正常退出。
+- **代码优化**：新增独立二进制 BLE 协议编解码库 [`程序/ble_protocol.py`](./程序/ble_protocol.py) 与 3 项单元测试 [`tests/test_ble_protocol.py`](./tests/test_ble_protocol.py)。
+- **设计优化**：新增兼容 `AISCAD` 的参数化模型 `cad_parametric/double_cycloidal_tuner_v2.scad` 与工程设计优化报告 `docs/DESIGN_OPTIMIZATION.md`。
+- **中英文系统说明与全套方案**：新增 `docs/SYSTEM_SPEC_ZH.md`、`docs/SYSTEM_SPEC_EN.md`、`docs/FULL_SOLUTION_ZH.md`、`docs/FULL_SOLUTION_EN.md` 及机读 `bom/BOM.csv`。
+
 ## [v1.1.0] - 2026-12-18
 
 ### 整理与升级 / Repository Upgrade & Standardization
