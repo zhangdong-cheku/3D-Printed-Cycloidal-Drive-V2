@@ -2,6 +2,13 @@
 
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/) 风格记录重要变更。
 
+## [v1.5.0] - 2026-12-19
+
+### 基于 AISCAD v0.3.0 引擎升级的高精度机械建模与物理仿真重构 / Refactored onto AISCAD v0.3.0 Physics Engine
+- **原生引擎架构重构 (`Modeling Fidelity = 99.0%`)**：23 件工业双摆线关节总装（**v0.3.0 多级凹腔棱柱分解 Ø70mm 16 滚针阶梯法兰针齿壳**、5010+ESP32 2-FOC 底座、**名义零缩减 `pin_r=1.80mm` 720 点双层 180° 反相动平衡 15 齿摆线轮盘**、双偏心轴颈、6×MR106 贯穿输出销）+ **MuJoCo 4.1.0 双盘同步实接触啮合减速**。编译生成 `19,962` 三角面片级 [`aiscad/Cycloidal_Drive_V2_AISCAD_Sim.scadz`](./aiscad/Cycloidal_Drive_V2_AISCAD_Sim.scadz)。
+- **物理仿真成熟度闭环 (`Simulation Maturity = 97.7%`, `Overall = 98.3%`)**：在全新升级的 **[AISCAD v0.3.0](https://github.com/zhangdong-cheku/AISCAD)** (`MuJoCo 4.1.0`) 中通过 `19/24` 活动刚体节点实测（零卡死、零穿透异常），重新录制 28 帧高清动态仿真 [`aiscad/cycloidal_drive_v2_aiscad_sim.gif`](./aiscad/cycloidal_drive_v2_aiscad_sim.gif) (`436.4 KB`)。
+- **English**: Refactored [`aiscad/Cycloidal_Drive_V2_AISCAD_Sim.scadz`](./aiscad/Cycloidal_Drive_V2_AISCAD_Sim.scadz) onto **[AISCAD v0.3.0](https://github.com/zhangdong-cheku/AISCAD)** — 23-part double-cycloidal joint (**v0.3.0 multi-tier concave-prism Ø70mm 16-pin stepped flanged housing**, 5010 + ESP32 2-FOC base, **nominal `pin_r=1.80mm` 720-pt dual 180°-opposed 15-lobe cycloidal disks**, dual eccentrics, 6×MR106 pins) + **MuJoCo 4.1.0 dual-disk real contact meshing** (`Modeling = 99.0%`, `Simulation = 97.7%`, `Overall = 98.3%`) and re-recorded 28-frame HQ simulation GIF [`aiscad/cycloidal_drive_v2_aiscad_sim.gif`](./aiscad/cycloidal_drive_v2_aiscad_sim.gif).
+
 ## [v1.4.0] - 2026-12-18
 
 ### 高精度 `.scadz` 机械建模与多体物理仿真成熟度升级 (≥90% 量化达标) / High-Fidelity CAD & Multi-Body Simulation

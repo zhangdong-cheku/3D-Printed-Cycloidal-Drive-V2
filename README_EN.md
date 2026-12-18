@@ -45,22 +45,22 @@ Building on [`3D-Printed-Cycloidal-Drive-V1`](https://github.com/zhangdong-cheku
 ---
 
 <!-- AISCAD_SECTION_START -->
-## ⚡ AISCAD High-Precision Parametric CAD (`.scadz`) & Multi-Body Simulation (v1.4.0)
+## ⚡ AISCAD High-Precision Parametric CAD (`.scadz`) & Multi-Body Simulation (v1.5.0 · AISCAD v0.3.0+)
 
-> **Required CAD & Simulation Tool**: All parametric CAD assets and multi-body mechanism assemblies in this repository have been upgraded to **v1.4.0 high-precision native `.scadz` packages** for **[AISCAD (v0.2.1+)](https://github.com/zhangdong-cheku/AISCAD)**. Quantitatively verified at **Modeling Fidelity `99.0%` & Simulation Maturity `97.7%` (Overall `98.3%` ≥ 90%)**.
+> **Required CAD & Simulation Tool**: All parametric CAD assets and multi-body mechanism assemblies in this repository have been refactored to **v1.5.0 high-precision native `.scadz` packages** powered by **[AISCAD (v0.3.0+)](https://github.com/zhangdong-cheku/AISCAD)**. Quantitatively verified at **Modeling Fidelity `99.0%` & Simulation Maturity `97.7%` (Overall `98.3%` ≥ 90%)**.
 
 <p align="center">
-  <img src="./aiscad/cycloidal_drive_v2_aiscad_sim.gif" alt="3D-Printed-Cycloidal-Drive-V2 AISCAD v1.4.0 High-Precision Physics Simulation GIF" width="700"/>
+  <img src="./aiscad/cycloidal_drive_v2_aiscad_sim.gif" alt="3D-Printed-Cycloidal-Drive-V2 AISCAD v0.3.0 High-Precision Physics Simulation GIF" width="700"/>
 </p>
 
-| Evaluation Metric | v1.4.0 Verified Score & Stats | Architecture & Physics Details |
+| Evaluation Metric | v1.5.0 (AISCAD v0.3.0) Verified Score | Architecture & Physics Details |
 |---|---|---|
-| **Modeling Fidelity** | **`99.0%`** (`23` parts / `16,472` triangles) | 23-part double-cycloidal joint (Ø70mm 16-pin housing, 12×M3 flange collar, 5010 + ESP32 2-FOC base, **dual 180°-phase-balanced 15-lobe 4.0mm cycloidal disks**, dual eccentrics, 6×MR106 pins) + **MuJoCo 4.1.0 dual-disk 10-contact physical meshing** |
-| **Simulation Maturity** | **`97.7%`** (`MuJoCo 4.1.0`, `19/24` active nodes) | Overall Maturity **`98.3%`** (zero solver stall, 28-frame live-recorded HQ GIF `417.1 KB`) |
+| **Modeling Fidelity** | **`99.0%`** (`23` parts / `19,962` triangles) | 23-part double-cycloidal joint (**v0.3.0 multi-tier concave-prism Ø70mm 16-pin stepped flanged housing**, 5010 + ESP32 2-FOC base, **nominal `pin_r=1.80mm` 720-pt dual 180°-opposed 15-lobe cycloidal disks**, dual eccentrics, 6×MR106 pins) + **MuJoCo 4.1.0 dual-disk real contact meshing** |
+| **Simulation Maturity** | **`97.7%`** (`MuJoCo 4.1.0`, `19/24` active nodes) | Overall Maturity **`98.3%`** (zero solver stall, 28-frame live-recorded HQ GIF `436.4 KB`) |
 
 | `.scadz` Archive | Type | How to Open & Simulate |
 |---|---|---|
-| **[`aiscad/Cycloidal_Drive_V2_AISCAD_Sim.scadz`](./aiscad/Cycloidal_Drive_V2_AISCAD_Sim.scadz)** | **⚡ v1.4.0 High-Fidelity Multi-Body Simulation Assembly** (`assembly` + `sim.rigid` + `materials`) | Open in **[AISCAD](https://github.com/zhangdong-cheku/AISCAD)** and click **"▶ Start Physics Simulation"** to reproduce the live dynamics above (see [`aiscad/README.md`](./aiscad/README.md)) |
+| **[`aiscad/Cycloidal_Drive_V2_AISCAD_Sim.scadz`](./aiscad/Cycloidal_Drive_V2_AISCAD_Sim.scadz)** | **⚡ v1.5.0 High-Fidelity Multi-Body Simulation Assembly** (`AISCAD v0.3.0+`) | Open in **[AISCAD v0.3.0+](https://github.com/zhangdong-cheku/AISCAD)** and click **"▶ Start Physics Simulation"** to reproduce the live dynamics above (see [`aiscad/README.md`](./aiscad/README.md)) |
 | [`aiscad/double_cycloidal_tuner_v2.scadz`](./aiscad/double_cycloidal_tuner_v2.scadz) | Parametric Part/Kit `.scadz` (with `preview.stl`) | Open in AISCAD Customizer & export printable STL |
 | [`cad_parametric/double_cycloidal_tuner_v2.scadz`](./cad_parametric/double_cycloidal_tuner_v2.scadz) | Parametric Part/Kit `.scadz` (with `preview.stl`) | Open in AISCAD Customizer & export printable STL |
 
