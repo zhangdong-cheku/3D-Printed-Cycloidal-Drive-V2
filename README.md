@@ -32,6 +32,29 @@
 
 ---
 
+<!-- AISCAD_SECTION_START -->
+## ⚡ AISCAD 参数化 CAD (`.scadz`) 与物理运动仿真 (v1.3.0)
+
+> **专用打开与物理仿真软件**：本仓库所有参数化 CAD 资产及整机多体运动机构均已提供原生 **`.scadz`** 工程包，需使用 **[AISCAD (v0.2.1+)](https://github.com/zhangdong-cheku/AISCAD)** 打开、调参拆解并运行刚体物理仿真（已通过 Manifold 几何编译与 `Rapier3D` `12` 刚体节点动态仿真测试）。
+
+<p align="center">
+  <img src="./aiscad/cycloidal_drive_v2_aiscad_sim.gif" alt="3D-Printed-Cycloidal-Drive-V2 AISCAD 物理运动仿真动画" width="680"/>
+</p>
+
+| `.scadz` 资产路径 | 类型 | 打开与测试说明 |
+|---|---|---|
+| **[`aiscad/Cycloidal_Drive_V2_AISCAD_Sim.scadz`](./aiscad/Cycloidal_Drive_V2_AISCAD_Sim.scadz)** | **⚡ 多部件物理运动仿真总装包** (`assembly` + `sim.rigid`) | 用 **[AISCAD](https://github.com/zhangdong-cheku/AISCAD)** 打开后点击右侧 **「▶ 启动物理仿真」** 即可复现上方 GIF 运动（详细说明见 [`aiscad/README.md`](./aiscad/README.md)） |
+| [`aiscad/double_cycloidal_tuner_v2.scadz`](./aiscad/double_cycloidal_tuner_v2.scadz) | 参数化零件/套件 `.scadz`（内置 `preview.stl`） | AISCAD 打开调参并一键导出 STL 3D 打印 |
+| [`cad_parametric/double_cycloidal_tuner_v2.scadz`](./cad_parametric/double_cycloidal_tuner_v2.scadz) | 参数化零件/套件 `.scadz`（内置 `preview.stl`） | AISCAD 打开调参并一键导出 STL 3D 打印 |
+
+### v1.3.0 工程升级要点
+- **关键协议修复（P0）**：将 [`程序/ble_protocol.py`](./程序/ble_protocol.py) 修正为与固件 `Ble_Handler.cpp` 完全一致的 **大端序 `>h` + `0xAA 0x55` 帧头 + 电流环 `1000.0` 缩放系数 + 切片包 `0x02`**，并重构 `ble_client.py` 复用统一 `load_targets_config()`。
+- 按 `STL/0.26.摆线轮.STL` 实测尺寸（`Ø55.1 × 4.00 mm`）回填双摆线参数化模型并导出 [`cad_parametric/stl/double_cycloidal_tuner_v2.stl`](./cad_parametric/stl/double_cycloidal_tuner_v2.stl)。
+- 统一驱动板文档表述为 **ESP32 2-FOC**，并新增固定十六进制字节向量 `pytest` 与 ESP32 固件编译 CI。
+
+---
+<!-- AISCAD_SECTION_END -->
+
 ## 核心特性与 V1 → V2 升级对比
 
 | 维度 | V1 (`3D-Printed-Cycloidal-Drive-V1`) | V2（本项目） |

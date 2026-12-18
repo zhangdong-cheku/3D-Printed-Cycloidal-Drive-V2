@@ -44,6 +44,29 @@ Building on [`3D-Printed-Cycloidal-Drive-V1`](https://github.com/zhangdong-cheku
 
 ---
 
+<!-- AISCAD_SECTION_START -->
+## ⚡ AISCAD Parametric CAD (`.scadz`) & Physics Simulation (v1.3.0)
+
+> **Required CAD & Simulation Tool**: All parametric CAD assets and multi-body mechanism assemblies in this repository include native **`.scadz`** archives designed to be opened, customized, and simulated in **[AISCAD (v0.2.1+)](https://github.com/zhangdong-cheku/AISCAD)** (verified with Manifold CSG compilation and `Rapier3D` `12`-node rigid-body dynamics).
+
+<p align="center">
+  <img src="./aiscad/cycloidal_drive_v2_aiscad_sim.gif" alt="3D-Printed-Cycloidal-Drive-V2 AISCAD Physics Simulation GIF" width="680"/>
+</p>
+
+| `.scadz` Archive | Type | How to Open & Simulate |
+|---|---|---|
+| **[`aiscad/Cycloidal_Drive_V2_AISCAD_Sim.scadz`](./aiscad/Cycloidal_Drive_V2_AISCAD_Sim.scadz)** | **⚡ Multi-Body Physics Simulation Assembly** (`assembly` + `sim.rigid`) | Open in **[AISCAD](https://github.com/zhangdong-cheku/AISCAD)** and click **"▶ Start Physics Simulation"** to run live dynamics (see [`aiscad/README.md`](./aiscad/README.md)) |
+| [`aiscad/double_cycloidal_tuner_v2.scadz`](./aiscad/double_cycloidal_tuner_v2.scadz) | Parametric Part/Kit `.scadz` (with `preview.stl`) | Open in AISCAD Customizer & export printable STL |
+| [`cad_parametric/double_cycloidal_tuner_v2.scadz`](./cad_parametric/double_cycloidal_tuner_v2.scadz) | Parametric Part/Kit `.scadz` (with `preview.stl`) | Open in AISCAD Customizer & export printable STL |
+
+### v1.3.0 Engineering Highlights
+- **Critical BLE Protocol Fix (P0)**: Aligned [`程序/ble_protocol.py`](./程序/ble_protocol.py) byte-for-byte with `Ble_Handler.cpp` (**big-endian `>h`**, `0xAA 0x55` header, `1000.0` current scale, and `0x02` slice packets) and deduplicated `ble_client.py` via `load_targets_config()`.
+- Backfilled measured STL disk dimensions (`Ø55.1 × 4.00 mm`, Ø70 mm housing) into `double_cycloidal_tuner_v2.scad` and exported printable STL.
+- Clarified **ESP32 2-FOC** controller documentation and added fixed hex-vector `pytest` + `arduino-cli` ESP32 CI.
+
+---
+<!-- AISCAD_SECTION_END -->
+
 ## Repository Structure
 
 ```text

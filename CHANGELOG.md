@@ -2,6 +2,14 @@
 
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/) 风格记录重要变更。
 
+## [v1.3.0] - 2026-12-18
+
+### AISCAD `.scadz` 物理运动仿真与完善方案落地 / AISCAD Physics Simulation & Engineering Upgrade
+- **AISCAD 原生 `.scadz` 与物理仿真 GIF**：为全部参数化 CAD 资产添加 `.scadz` 工程包，并构建多部件刚体物理仿真总装 [`aiscad/Cycloidal_Drive_V2_AISCAD_Sim.scadz`](./aiscad/Cycloidal_Drive_V2_AISCAD_Sim.scadz)，在 AISCAD Studio 0.2.1 (`Rapier3D`) 实测通过并录制动态仿真 [`aiscad/cycloidal_drive_v2_aiscad_sim.gif`](./aiscad/cycloidal_drive_v2_aiscad_sim.gif)。
+- **关键协议修复（P0）**：将 [`程序/ble_protocol.py`](./程序/ble_protocol.py) 修正为与固件 `Ble_Handler.cpp` 完全一致的 **大端序 `>h` + `0xAA 0x55` 帧头 + 电流环 `1000.0` 缩放系数 + 切片包 `0x02`**，并重构 `ble_client.py` 复用统一 `load_targets_config()`。
+- 按 `STL/0.26.摆线轮.STL` 实测尺寸（`Ø55.1 × 4.00 mm`）回填双摆线参数化模型并导出 [`cad_parametric/stl/double_cycloidal_tuner_v2.stl`](./cad_parametric/stl/double_cycloidal_tuner_v2.stl)。
+- 统一驱动板文档表述为 **ESP32 2-FOC**，并新增固定十六进制字节向量 `pytest` 与 ESP32 固件编译 CI。
+
 ## [v1.2.0] - 2026-12-18
 
 ### 深度代码优化、参数化设计与全套工程方案 / Code, Design & Turnkey Solution Upgrade

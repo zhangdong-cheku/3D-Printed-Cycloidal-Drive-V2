@@ -2,6 +2,12 @@ import asyncio
 import sys
 from bleak import BleakClient, BleakScanner
 import struct
+from ble_protocol import (
+    encode_multi_slice_packet,
+    encode_multi_struct_packet,
+    encode_single_packet,
+    load_targets_config,
+)
 import time
 from typing import Dict, List, Optional, Callable, Tuple
 from collections import deque
@@ -193,45 +199,16 @@ class MultiBLECommunicator:
         print("="*50)
     
     def create_single_packet(self, device_id, data_type, target_value):
-        """创建单电机控制包"""
-        # 包格式: AA 55 01 DT ID VH VL
-        packet = bytearray()
-        packet.extend([0xAA, 0x55])  # 帧头
-        packet.append(PACKET_TYPE_SINGLE)  # 包类型
-        packet.append(data_type)  # 数据类型
-        packet.append(device_id)  # 设备ID
-        
-        # 目标值转换 (乘以10.0缩放系数)
-        scaled_value = int(target_value * 10.0)
-        packet.extend(struct.pack('>h', scaled_value))  # 2字节大端序
-        
-        return packet
-    
+        """创建单电机控制包 (复用 ble_protocol.encode_single_packet 大端序实现)"""
+        return bytearray(encode_single_packet(device_id, target_value, data_type, with_header=True))
+
     def create_multi_slice_packet(self, start_id: int, values: List[float], data_type: int):
-        """创建新版切片式多电机控制包: AA 55 02 DT START_ID COUNT V(start)..V(end)"""
-        packet = bytearray()
-        packet.extend([0xAA, 0x55])
-        packet.append(PACKET_TYPE_MULTI)
-        packet.append(data_type)
-        packet.append(start_id)            # START_ID (1-based)
-        packet.append(len(values))         # COUNT
-        for v in values:
-            scaled_value = int(v * 10.0)   # 与ESP32端 ANGLE_SCALE 保持一致（10.0）
-            packet.extend(struct.pack('>h', scaled_value))
-        return packet
+        """创建切片式多电机控制包 (复用 ble_protocol.encode_multi_slice_packet)"""
+        return bytearray(encode_multi_slice_packet(start_id, values, data_type))
 
     def create_multi_struct_packet(self, items: List[Tuple[int, float]], data_type: int) -> bytearray:
-        """结构体化多电机包: AA 55 03 DT COUNT | (ID,VALUE)*COUNT"""
-        packet = bytearray()
-        packet.extend([0xAA, 0x55])
-        packet.append(PACKET_TYPE_MULTI_STRUCT)
-        packet.append(data_type)
-        packet.append(len(items))
-        for dev_id, v in items:
-            scaled = int(v * 10.0)
-            packet.append(dev_id & 0xFF)
-            packet.extend(struct.pack('>h', scaled))
-        return packet
+        """结构体化多电机包 (复用 ble_protocol.encode_multi_struct_packet)"""
+        return bytearray(encode_multi_struct_packet(items, data_type, with_header=True))
 
     async def run_multi_slice_scheduler(
         self,
@@ -328,55 +305,16 @@ class MultiBLECommunicator:
         print(f"📥 已加载 {loaded} 条(ID→值)，最大ID={self.max_device_id}")
 
     def load_id_values_from_file(self, path: str, delimiter: Optional[str] = None):
-        """从CSV或TXT读取: 每行 'id,value' 或 'id value'，跳过非数字行。"""
-        if not path:
-            print("❌ 未设置文件路径")
-            return
-        if not os.path.isfile(path):
+        """从CSV或TXT读取: 统一委托 ble_protocol.load_targets_config()"""
+        if not path or not os.path.isfile(path):
             print(f"❌ 文件不存在: {path}")
             return
-        ext = os.path.splitext(path)[1].lower()
-        id_values: Dict[int, float] = {}
         try:
-            if ext == ".csv":
-                with open(path, newline='', encoding='utf-8') as f:
-                    reader = csv.reader(f)
-                    for row in reader:
-                        if not row or len(row) < 2:
-                            continue
-                        id_str = row[0].strip()
-                        val_str = row[1].strip()
-                        if not id_str.isdigit():
-                            continue
-                        device_id = int(id_str)
-                        try:
-                            val = float(val_str)
-                        except ValueError:
-                            continue
-                        id_values[device_id] = val
-            else:
-                with open(path, encoding='utf-8') as f:
-                    for line in f:
-                        line = line.strip()
-                        if not line:
-                            continue
-                        parts = []
-                        if delimiter:
-                            parts = [p.strip() for p in line.split(delimiter)]
-                        else:
-                            parts = [p.strip() for p in (line.split(',') if ',' in line else line.split())]
-                        if len(parts) < 2 or not parts[0].isdigit():
-                            continue
-                        device_id = int(parts[0])
-                        try:
-                            val = float(parts[1])
-                        except ValueError:
-                            continue
-                        id_values[device_id] = val
+            cfg = load_targets_config(path, delimiter=delimiter)
         except Exception as e:
             print(f"❌ 读取文件失败: {e}")
             return
-        self.load_id_values_dict(id_values)
+        self.load_id_values_dict(cfg.id_values)
 
     async def broadcast_buffers_multi_rounds(
         self,
@@ -733,196 +671,35 @@ async def multi_device_demo():
                 except ValueError:
                     print("❌ 输入格式错误")
 
-            elif choice == '5':
+            elif choice in ('5', '6'):
                 try:
                     path = communicator.watch_file_path or DEFAULT_WATCH_FILE
                     if not path or not os.path.isfile(path):
                         print(f"❌ 文件不存在: {path}")
                         continue
-                    # 读取ID→值，并解析底部配置（group_size、per_device_hz、max_rounds、data_type）
-                    id_values: Dict[int, float] = {}
-                    group_size = 5
-                    per_device_hz: Optional[float] = None
-                    max_rounds: Optional[int] = None
-                    data_type_str: Optional[str] = None
-                    ext = os.path.splitext(path)[1].lower()
-                    if ext == ".csv":
-                        with open(path, newline='', encoding='utf-8') as f:
-                            reader = csv.reader(f)
-                            for row in reader:
-                                if not row or len(row) < 2:
-                                    continue
-                                key = row[0].strip()
-                                val = row[1].strip()
-                                if key.isdigit():
-                                    try:
-                                        id_values[int(key)] = float(val)
-                                    except ValueError:
-                                        pass
-                                else:
-                                    k = key.lower()
-                                    if k == "group_size":
-                                        try: group_size = int(val)
-                                        except (ValueError, TypeError): pass
-                                    elif k == "per_device_hz":
-                                        try: per_device_hz = float(val)
-                                        except (ValueError, TypeError): per_device_hz = None
-                                    elif k == "max_rounds":
-                                        try: max_rounds = int(val)
-                                        except (ValueError, TypeError): max_rounds = None
-                                    elif k == "data_type":
-                                        data_type_str = val.strip().lower()
-                    else:
-                        with open(path, encoding='utf-8') as f:
-                            for line in f:
-                                line = line.strip()
-                                if not line:
-                                    continue
-                                parts = [p.strip() for p in (line.split(',') if ',' in line else line.split())]
-                                if len(parts) < 2:
-                                    continue
-                                key = parts[0]
-                                val = parts[1]
-                                if key.isdigit():
-                                    try:
-                                        id_values[int(key)] = float(val)
-                                    except ValueError:
-                                        pass
-                                else:
-                                    k = key.lower()
-                                    if k == "group_size":
-                                        try: group_size = int(val)
-                                        except (ValueError, TypeError): pass
-                                    elif k == "per_device_hz":
-                                        try: per_device_hz = float(val)
-                                        except (ValueError, TypeError): per_device_hz = None
-                                    elif k == "max_rounds":
-                                        try: max_rounds = int(val)
-                                        except (ValueError, TypeError): max_rounds = None
-                                    elif k == "data_type":
-                                        data_type_str = val.strip().lower()
-
-                    communicator.load_id_values_dict(id_values)
-                    if data_type_str == "velocity":
-                        data_type = 0x02
-                    elif data_type_str == "current":
-                        data_type = 0x03
-                    else:
-                        data_type = 0x01
-
-                    print(f"🚀 自动执行：group_size={group_size}, per_device_hz={per_device_hz}, max_rounds={max_rounds}, data_type={data_type_str or 'angle'}")
+                    is_choice6 = (choice == '6')
+                    cfg = load_targets_config(
+                        path,
+                        default_hz=1.0 if is_choice6 else None,
+                        default_rounds=1 if is_choice6 else None,
+                        default_use_struct=is_choice6,
+                    )
+                    communicator.load_id_values_dict(cfg.id_values)
+                    print(
+                        f"🚀 自动执行(模式{choice})：group_size={cfg.group_size}, "
+                        f"per_device_hz={cfg.per_device_hz}, max_rounds={cfg.max_rounds}, "
+                        f"data_type={cfg.data_type_name}, use_struct={cfg.use_struct}"
+                    )
                     await communicator.broadcast_buffers_multi_rounds(
-                        group_size=group_size,
-                        data_type=data_type,
-                        per_device_hz=per_device_hz,
-                        max_rounds=max_rounds
+                        group_size=cfg.group_size,
+                        data_type=cfg.data_type,
+                        per_device_hz=cfg.per_device_hz,
+                        max_rounds=cfg.max_rounds,
+                        use_struct=cfg.use_struct,
                     )
                     await communicator.wait_for_responses()
                 except Exception as e:
                     print(f"❌ 自动执行失败: {e}")
-
-            elif choice == '6':
-                # 自动读取targets文件并按结构体化 MULTI 发送
-                try:
-                    path = communicator.watch_file_path or DEFAULT_WATCH_FILE
-                    if not path or not os.path.isfile(path):
-                        print(f"❌ 文件不存在: {path}")
-                        continue
-
-                    id_values: Dict[int, float] = {}
-                    group_size = 5
-                    per_device_hz: Optional[float] = 1.0  # 你的示例为 1
-                    max_rounds: Optional[int] = 1         # 你的示例为 1
-                    data_type_str: Optional[str] = None
-                    packet_mode_str: Optional[str] = None
-
-                    ext = os.path.splitext(path)[1].lower()
-                    if ext == ".csv":
-                        with open(path, newline='', encoding='utf-8') as f:
-                            reader = csv.reader(f)
-                            for row in reader:
-                                if not row or len(row) < 2:
-                                    continue
-                                key = row[0].strip()
-                                val = row[1].strip()
-                                if key.isdigit():
-                                    try:
-                                        id_values[int(key)] = float(val)
-                                    except ValueError:
-                                        pass
-                                else:
-                                    k = key.lower()
-                                    if k == "group_size":
-                                        try: group_size = int(val)
-                                        except (ValueError, TypeError): pass
-                                    elif k == "per_device_hz":
-                                        try: per_device_hz = float(val)
-                                        except (ValueError, TypeError): per_device_hz = None
-                                    elif k == "max_rounds":
-                                        try: max_rounds = int(val)
-                                        except (ValueError, TypeError): max_rounds = None
-                                    elif k == "data_type":
-                                        data_type_str = val.strip().lower()
-                                    elif k in ("packet_mode", "packet_type"):
-                                        packet_mode_str = val.strip().lower()
-                    else:
-                        with open(path, encoding='utf-8') as f:
-                            for line in f:
-                                line = line.strip()
-                                if not line:
-                                    continue
-                                parts = [p.strip() for p in (line.split(',') if ',' in line else line.split())]
-                                if len(parts) < 2:
-                                    continue
-                                key = parts[0]
-                                val = parts[1]
-                                if key.isdigit():
-                                    try:
-                                        id_values[int(key)] = float(val)
-                                    except ValueError:
-                                        pass
-                                else:
-                                    k = key.lower()
-                                    if k == "group_size":
-                                        try: group_size = int(val)
-                                        except (ValueError, TypeError): pass
-                                    elif k == "per_device_hz":
-                                        try: per_device_hz = float(val)
-                                        except (ValueError, TypeError): per_device_hz = None
-                                    elif k == "max_rounds":
-                                        try: max_rounds = int(val)
-                                        except (ValueError, TypeError): max_rounds = None
-                                    elif k == "data_type":
-                                        data_type_str = val.strip().lower()
-                                    elif k in ("packet_mode", "packet_type"):
-                                        packet_mode_str = val.strip().lower()
-
-                    communicator.load_id_values_dict(id_values)
-
-                    # 数据类型映射
-                    if data_type_str == "velocity":
-                        data_type = 0x02
-                    elif data_type_str == "current":
-                        data_type = 0x03
-                    else:
-                        data_type = 0x01  # angle
-
-                    # 是否结构体化：默认 True；显式 slice 时改为 False
-                    use_struct = True
-                    if packet_mode_str is not None:
-                        use_struct = packet_mode_str in ("struct", "multi_struct", "03", "0x03")
-
-                    print(f"🚀 结构体化MULTI：group_size={group_size}, per_device_hz={per_device_hz}, max_rounds={max_rounds}, data_type={data_type_str or 'angle'}, packet_mode={packet_mode_str or 'struct'}")
-                    await communicator.broadcast_buffers_multi_rounds(
-                        group_size=group_size,
-                        data_type=data_type,
-                        per_device_hz=per_device_hz,
-                        max_rounds=max_rounds,
-                        use_struct=use_struct
-                    )
-                    await communicator.wait_for_responses()
-                except Exception as e:
-                    print(f"❌ 结构体化自动执行失败: {e}")
 
             elif choice == '0' or choice.lower() == 'quit':
                 break

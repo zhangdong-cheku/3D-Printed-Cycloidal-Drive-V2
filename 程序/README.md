@@ -37,3 +37,7 @@ python ble_client.py
 | `5` / `6` | 自动读取并监听 [`targets.csv`](./targets.csv) 中的设备 ID 与目标值实时下发 |
 
 > BLE Service UUID：`4fafc201-1fb5-459e-8fcc-c5c9c331914b`；RX：`beb5483e-36e1-4688-b7f5-ea07361b26a8`；TX：`6d68efe5-04b6-4a85-abc4-c2670b7bf7fd`。
+
+## 硬件驱动板说明（勘误）
+
+- 本仓库 V2 固件（`Pos_Current_Velocity.ino`）运行于 **ESP32 双路 FOC 驱动板（DengFOC V3P / ESP32 2-FOC）**，使用 ESP32 片上 BLE 与双核硬件 PWM；根目录旧版 `程序使用指南.docx` 中提及的“Mega 驱动板”系沿用 V1 文档的笔误，请以 **ESP32 2-FOC 驱动板** 为准。

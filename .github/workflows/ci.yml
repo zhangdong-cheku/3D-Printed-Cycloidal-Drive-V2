@@ -1,4 +1,4 @@
-name: Python SDK & Documentation Checks
+name: BLE Protocol Vectors & ESP32 FOC Firmware CI
 
 on:
   push:
@@ -7,7 +7,7 @@ on:
     branches: [main]
 
 jobs:
-  verify:
+  pytest:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -16,5 +16,20 @@ jobs:
           python-version: '3.12'
       - name: Install pytest
         run: python -m pip install --upgrade pip pytest
-      - name: Run offline SDK & protocol unit tests
+      - name: Verify big-endian BLE protocol byte vectors
         run: pytest -v tests
+
+  firmware-esp32:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Install ESP32 Core 2.0.17
+        run: |
+          arduino-cli core update-index --additional-urls https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32_index.json
+          arduino-cli core install esp32:esp32@2.0.17 --additional-urls https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32_index.json
+      - name: Compile Pos_Current_Velocity.ino
+        run: |
+          mkdir -p /tmp/Pos_Current_Velocity
+          cp 程序/*.ino 程序/*.cpp 程序/*.h /tmp/Pos_Current_Velocity/
+          arduino-cli compile --fqbn esp32:esp32:esp32 /tmp/Pos_Current_Velocity
